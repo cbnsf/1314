@@ -1,0 +1,23 @@
+{
+  "name": "duckcoin-airdrop",
+  "version": "1.0.0",
+  "description": "Duckcoin airdrop service",
+  "main": "index.html",
+  "scripts": {
+    "dev": "netlify dev"
+    
+  },
+  "dependencies": {
+    "@solana/spl-token": "^0.3.9",
+    "@solana/web3.js": "^1.87.6",
+    "bs58": "^5.0.0",
+    "dotenv": "^17.2.3"
+   
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "devDependencies": {
+    "netlify-cli": "^23.9.1"
+  }
+}

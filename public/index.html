@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duckcoin ($DUCK) - Meme Cryptocurrency</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+     <script src="https://cdnjs.cloudflare.com/ajax/libs/buffer/6.0.3/buffer.min.js"></script>
+    
+    <!-- Solana Web3.js -->
+   <script src="https://unpkg.com/@solana/web3.js@1.87.6/lib/index.iife.js"></script>
+    <style>
+        :root {
+            --primary: #00f3ff;
+            --secondary: #9d4edd;
+            --accent: #ff006e;
+            --dark: #0a0a1f;
+            --darker: #050510;
+            --light: #e2f1f8;
+            --neon-glow: 0 0 10px var(--primary), 0 0 20px var(--primary);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background-color: var(--darker);
+            color: var(--light);
+            font-family: 'Exo 2', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(157, 78, 221, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 243, 255, 0.1) 0%, transparent 20%);
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles - Mobile Optimized */
+        header {
+            background: rgba(10, 10, 31, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 20px;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            text-shadow: var(--neon-glow);
+        }
+        
+        .logo-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .logo-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .mobile-menu-btn {
+            display: block;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .nav-links {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 70%;
+            height: 100vh;
+            background: rgba(10, 10, 31, 0.98);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            transition: right 0.3s ease;
+            z-index: 1000;
+            border-left: 1px solid rgba(0, 243, 255, 0.2);
+        }
+        
+        .nav-links.active {
+            right: 0;
+        }
+        
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.2rem;
+            position: relative;
+            padding: 10px 0;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s;
+            box-shadow: var(--neon-glow);
+        }
+        
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+        
+        .close-menu {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .connect-wallet {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 20px;
+        }
+        
+        .connect-wallet:hover {
+            background: var(--primary);
+            color: var(--dark);
+            box-shadow: var(--neon-glow);
+        }
+        
+        /* Hero Section - Mobile Optimized */
+        .hero {
+            padding: 120px 0 80px;
+            position: relative;
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        
+        .hero-content {
+            text-align: center;
+            width: 100%;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: var(--light);
+        }
+        
+        .duck-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            position: relative;
+        }
+        
+        .duck-image {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary);
+            box-shadow: var(--neon-glow);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .duck-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .orbital-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            border: 2px dashed var(--secondary);
+            border-radius: 50%;
+            animation: spin 30s linear infinite;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.5);
+        }
+        
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.5);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: var(--light);
+            border: 2px solid var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--secondary);
+            color: var(--dark);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.5);
+        }
+        
+        /* 购买说明区域样式 */
+/* 购买说明区域样式 */
+.purchase-info {
+    margin-top: 50px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 243, 255, 0.2);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.purchase-info h3 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: var(--primary);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    text-shadow: var(--neon-glow);
+}
+
+.info-cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+}
+
+.info-card {
+    background: rgba(10, 10, 31, 0.7);
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+    border: 1px solid rgba(0, 243, 255, 0.1);
+    transition: all 0.3s;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 243, 255, 0.2);
+    border-color: var(--primary);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    color: var(--primary);
+    margin-bottom: 15px;
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.info-card h4 {
+    color: var(--primary);
+    margin-bottom: 15px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem;
+}
+
+.rate {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--light);
+    margin-bottom: 10px;
+}
+
+.description {
+    color: var(--light);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* 奖励图表样式 */
+.reward-chart {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.chart-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.chart-bar {
+    width: 50px;
+    border-radius: 5px 5px 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    transition: all 0.3s ease;
+}
+
+.chart-bar:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+
+.chart-value {
+    color: white;
+    font-weight: bold;
+    padding: 5px 0;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+    font-size: 0.8rem;
+}
+
+.chart-label {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--light);
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* 概率显示样式 */
+.probability {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+    padding: 15px;
+    background: rgba(10, 10, 31, 0.5);
+    border-radius: 10px;
+    border: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.prob-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+}
+
+.prob-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+}
+
+.prob-label {
+    font-size: 0.7rem;
+    color: var(--light);
+    margin-top: 3px;
+    text-align: center;
+}
+
+/* 倍数信息样式 */
+.multiplier-info {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(0, 243, 255, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(0, 243, 255, 0.2);
+}
+
+.multiplier-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.multiplier-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-shadow: 0 0 5px rgba(0, 243, 255, 0.5);
+}
+
+.multiplier-label {
+    font-size: 0.7rem;
+    color: var(--light);
+    margin-top: 3px;
+    text-align: center;
+}
+
+/* 系统特性样式 */
+.system-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 25px;
+    padding: 20px;
+    background: rgba(157, 78, 221, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(157, 78, 221, 0.2);
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--light);
+    transition: all 0.3s;
+}
+
+.feature-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.feature-item i {
+    color: var(--primary);
+    font-size: 1rem;
+    width: 20px;
+    text-align: center;
+}
+
+/* 免责声明样式 */
+.disclaimer {
+    margin-top: 25px;
+    padding: 15px;
+    background: rgba(157, 78, 221, 0.1);
+    border-radius: 10px;
+    border-left: 3px solid var(--secondary);
+}
+
+.disclaimer p {
+    font-size: 0.9rem;
+    color: var(--light);
+    line-height: 1.5;
+    margin: 0;
+}
+
+.disclaimer i {
+    color: var(--secondary);
+    margin-right: 8px;
+}
+
+/* 平板和桌面响应式样式 */
+@media (min-width: 768px) {
+    .info-cards {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .reward-chart {
+        gap: 25px;
+    }
+    
+    .chart-bar {
+        width: 60px;
+    }
+    
+    .chart-value {
+        font-size: 0.9rem;
+    }
+    
+    .probability {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 15px;
+    }
+    
+    .prob-value {
+        font-size: 1.3rem;
+    }
+    
+    .prob-label {
+        font-size: 0.8rem;
+    }
+    
+    .multiplier-info {
+        gap: 25px;
+    }
+    
+    .multiplier-value {
+        font-size: 1.3rem;
+    }
+    
+    .multiplier-label {
+        font-size: 0.8rem;
+    }
+    
+    .system-features {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 15px;
+    }
+    
+    .feature-item {
+        font-size: 0.9rem;
+        padding: 10px 15px;
+    }
+}
+
+/* 大桌面响应式样式 */
+@media (min-width: 992px) {
+    .reward-chart {
+        gap: 30px;
+    }
+    
+    .chart-bar {
+        width: 70px;
+    }
+    
+    .chart-value {
+        font-size: 1rem;
+    }
+    
+    .chart-label {
+        font-size: 0.9rem;
+    }
+}
+
+/* 动画效果 */
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 0 5px rgba(0, 243, 255, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(0, 243, 255, 0.6);
+    }
+    100% {
+        box-shadow: 0 0 5px rgba(0, 243, 255, 0.3);
+    }
+}
+
+/* 高亮动画 */
+.highlight {
+    animation: pulse-glow 2s infinite;
+}
+
+/* 特殊效果类 */
+.gradient-border {
+    position: relative;
+    background: linear-gradient(45deg, var(--primary), var(--secondary), var(--accent));
+    padding: 2px;
+    border-radius: 15px;
+}
+
+.gradient-border > div {
+    background: var(--darker);
+    border-radius: 13px;
+    padding: 23px;
+}
+
+/* 统计数据样式 */
+.stats-container {
+    display: flex;
+    justify-content: space-around;
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(0, 243, 255, 0.1);
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: var(--light);
+    margin-top: 5px;
+}
+
+/* 移动端优化 */
+@media (max-width: 480px) {
+    .purchase-info {
+        padding: 20px 15px;
+        margin-top: 30px;
+    }
+    
+    .info-card {
+        padding: 20px 15px;
+    }
+    
+    .reward-chart {
+        gap: 10px;
+    }
+    
+    .chart-bar {
+        width: 40px;
+    }
+    
+    .chart-value {
+        font-size: 0.7rem;
+    }
+    
+    .chart-label {
+        font-size: 0.7rem;
+    }
+    
+    .probability {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    
+    .prob-item {
+        padding: 6px;
+    }
+    
+    .prob-value {
+        font-size: 1rem;
+    }
+    
+    .prob-label {
+        font-size: 0.65rem;
+    }
+    
+    .multiplier-info {
+        gap: 10px;
+    }
+    
+    .multiplier-value {
+        font-size: 1rem;
+    }
+    
+    .system-features {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .stats-container {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+        
+        /* About Section */
+        .section {
+            padding: 80px 0;
+            position: relative;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2rem;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+            text-shadow: var(--neon-glow);
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .about-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .about-text h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .about-text p {
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+        
+        .about-image {
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+        
+        .about-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* Tokenomics Section */
+        .tokenomics {
+            background: rgba(5, 5, 16, 0.7);
+            position: relative;
+        }
+        
+        .token-cards {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .token-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .token-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 243, 255, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .token-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+        
+        .token-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .token-card p {
+            color: var(--light);
+            font-size: 1rem;
+        }
+        
+        /* Roadmap Section */
+        .roadmap {
+            position: relative;
+        }
+        
+        .roadmap::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 20px;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+            border-radius: 2px;
+            box-shadow: var(--neon-glow);
+        }
+        
+        .roadmap-items {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+        
+        .roadmap-item {
+            display: flex;
+            width: 100%;
+        }
+        
+        .roadmap-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-left: 50px;
+            width: calc(100% - 50px);
+        }
+        
+        .roadmap-marker {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary);
+            position: absolute;
+            left: -45px;
+            top: 30px;
+            z-index: 2;
+            box-shadow: var(--neon-glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark);
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .roadmap-content h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .roadmap-content ul {
+            list-style-type: none;
+        }
+        
+        .roadmap-content li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-left: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .roadmap-content li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        /* Community Section */
+        .community {
+            background: rgba(5, 5, 16, 0.7);
+            text-align: center;
+            position: relative;
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--primary);
+            font-size: 1.5rem;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .social-link:hover {
+            color: var(--dark);
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: var(--neon-glow);
+            background: var(--primary);
+        }
+        
+        /* Footer */
+        footer {
+            background: #050510;
+            padding: 50px 0 20px;
+            text-align: center;
+            border-top: 1px solid rgba(0, 243, 255, 0.2);
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 20px;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--primary);
+        }
+        
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .footer-links a {
+            color: var(--light);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+        
+        .copyright {
+            color: var(--light);
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        /* Animations */
+        @keyframes spin {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+        
+        /* Wallet Modal */
+        .wallet-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wallet-modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--darker);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            border: 2px solid var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .wallet-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .wallet-option {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .wallet-option:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--primary);
+        }
+        
+        .wallet-icon {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .wallet-name {
+            font-weight: 600;
+            color: var(--light);
+        }
+        
+        .close-modal {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        .close-modal:hover {
+            background: var(--primary);
+            color: var(--dark);
+            box-shadow: var(--neon-glow);
+        }
+        
+        /* Connected State */
+        .connected-wallet {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .wallet-address {
+            background: rgba(0, 243, 255, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        /* Tablet and Desktop Styles */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 720px;
+            }
+            
+            .mobile-menu-btn {
+                display: none;
+            }
+            
+            .nav-links {
+                position: static;
+                width: auto;
+                height: auto;
+                background: transparent;
+                flex-direction: row;
+                justify-content: flex-end;
+                gap: 25px;
+            }
+            
+            .close-menu {
+                display: none;
+            }
+            
+            .connect-wallet {
+                margin-top: 0;
+            }
+            
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.3rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .token-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .roadmap::before {
+                left: 50%;
+            }
+            
+            .roadmap-item {
+                flex-direction: row;
+            }
+            
+            .roadmap-item:nth-child(even) {
+                flex-direction: row-reverse;
+            }
+            
+            .roadmap-content {
+                margin-left: 0;
+                width: calc(50% - 50px);
+            }
+            
+            .roadmap-marker {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+            
+            .roadmap-item:nth-child(odd) .roadmap-content {
+                margin-right: 50px;
+            }
+            
+            .roadmap-item:nth-child(even) .roadmap-content {
+                margin-left: 50px;
+            }
+
+            /* 购买说明响应式 */
+            .info-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .reward-chart {
+                gap: 50px;
+            }
+        }
+        
+        @media (min-width: 992px) {
+            .container {
+                max-width: 960px;
+            }
+            
+            .about-content {
+                flex-direction: row;
+                align-items: center;
+                gap: 50px;
+            }
+            
+            .token-cards {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .footer-content {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+        
+        @media (min-width: 1200px) {
+            .container {
+                max-width: 1140px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <div class="logo-img">
+                        <img src="https://fuchsia-defeated-cricket-324.mypinata.cloud/ipfs/bafybeifqcszwnbklmk7jzrzyumvmd7tlpifszt3o4bqj774mmw7n4sdfni" alt="Duckcoin Logo">
+                    </div>
+                    <span>Duckcoin</span>
+                </div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="nav-links" id="navLinks">
+                    <button class="close-menu" id="closeMenu">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <a href="#about">About</a>
+                    <a href="#tokenomics">Tokenomics</a>
+                    <a href="#roadmap">Roadmap</a>
+                    <a href="#community">Community</a>
+                    <div id="walletContainer">
+                        <button class="connect-wallet" id="connectWallet">Connect Wallet</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="duck-container">
+                    <div class="duck-image">
+                        <img src="https://fuchsia-defeated-cricket-324.mypinata.cloud/ipfs/bafybeifqcszwnbklmk7jzrzyumvmd7tlpifszt3o4bqj774mmw7n4sdfni" alt="Duckcoin Logo">
+                    </div>
+                    <div class="orbital-ring"></div>
+                </div>
+                <h1>Duckcoin ($DUCK)</h1>
+                <p>The community-driven cryptocurrency inspired by meme culture. Bringing people together through levity, humor, and the spirit of "quack".</p>
+                <div class="cta-buttons">
+                    <button class="btn btn-primary" id="buyDuckBtn">Buy $DUCK</button>
+                    <button class="btn btn-secondary" id="airdropBtn">airdrop</button> <!-- 添加了 id="airdropBtn" -->
+                </div>
+
+                <!-- 购买说明区域 -->
+     <!-- 修改后的购买说明区域 -->
+<div class="purchase-info">
+    <h3>Enhanced Token Purchase</h3>
+    
+    <div class="info-cards">
+        <div class="info-card">
+            <div class="card-icon">
+                <i class="fas fa-coins"></i>
+            </div>
+            <h4>Exchange Rate</h4>
+            <p class="rate">0.015 SOL = 10,000 DUCK</p>
+            <p class="description">Get 10,000 DUCK tokens for every 0.015 SOL invested</p>
+        </div>
+        
+        <div class="info-card">
+            <div class="card-icon">
+                <i class="fas fa-gift"></i>
+            </div>
+            <h4>Optimized Reward System</h4>
+            <p class="description">Enhanced crypto-secure rewards with 50% win probability:</p>
+            
+            <!-- 奖励图表 -->
+            <div class="reward-chart">
+                <div class="chart-item">
+                    <div class="chart-bar" style="height: 100px; background: linear-gradient(to top, #ff006e, #ff4da6);">
+                        <div class="chart-value">0.028 SOL</div>
+                    </div>
+                    <div class="chart-label">Super<br>2%</div>
+                </div>
+                <div class="chart-item">
+                    <div class="chart-bar" style="height: 80px; background: linear-gradient(to top, #9d4edd, #c77dff);">
+                        <div class="chart-value">0.022 SOL</div>
+                    </div>
+                    <div class="chart-label">Jackpot<br>5%</div>
+                </div>
+                <div class="chart-item">
+                    <div class="chart-bar" style="height: 70px; background: linear-gradient(to top, #00f3ff, #4df9ff);">
+                        <div class="chart-value">0.018 SOL</div>
+                    </div>
+                    <div class="chart-label">Medium<br>10%</div>
+                </div>
+                <div class="chart-item">
+                    <div class="chart-bar" style="height: 60px; background: linear-gradient(to top, #38b000, #70e000);">
+                        <div class="chart-value">0.016 SOL</div>
+                    </div>
+                    <div class="chart-label">Normal<br>20%</div>
+                </div>
+                <div class="chart-item">
+                    <div class="chart-bar" style="height: 50px; background: linear-gradient(to top, #ff9e00, #ffb74d);">
+                        <div class="chart-value">0.014 SOL</div>
+                    </div>
+                    <div class="chart-label">Small<br>13%</div>
+                </div>
+            </div>
+            
+            <!-- 概率统计 -->
+            <div class="probability">
+                <div class="prob-item">
+                    <span class="prob-value">50%</span>
+                    <span class="prob-label">Total Win Rate</span>
+                </div>
+                <div class="prob-item">
+                    <span class="prob-value">2%</span>
+                    <span class="prob-label">Super Jackpot</span>
+                </div>
+                <div class="prob-item">
+                    <span class="prob-value">5%</span>
+                    <span class="prob-label">Jackpot</span>
+                </div>
+                <div class="prob-item">
+                    <span class="prob-value">10%</span>
+                    <span class="prob-label">Medium</span>
+                </div>
+                <div class="prob-item">
+                    <span class="prob-value">20%</span>
+                    <span class="prob-label">Normal</span>
+                </div>
+                <div class="prob-item">
+                    <span class="prob-value">13%</span>
+                    <span class="prob-label">Small</span>
+                </div>
+            </div>
+
+            <!-- 奖励倍数信息 -->
+            <div class="multiplier-info">
+                <div class="multiplier-item">
+                    <span class="multiplier-value">1.87x</span>
+                    <span class="multiplier-label">Super Return</span>
+                </div>
+                <div class="multiplier-item">
+                    <span class="multiplier-value">1.47x</span>
+                    <span class="multiplier-label">Jackpot Return</span>
+                </div>
+                <div class="multiplier-item">
+                    <span class="multiplier-value">1.2x</span>
+                    <span class="multiplier-label">Medium Return</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 系统特性 -->
+    <div class="system-features">
+        <div class="feature-item">
+            <i class="fas fa-shield-alt"></i>
+            <span>Crypto-Secure Random</span>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-chart-line"></i>
+            <span>30% System Margin</span>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-bolt"></i>
+            <span>Instant Rewards</span>
+        </div>
+        <div class="feature-item">
+            <i class="fas fa-user-plus"></i>
+            <span>New User Bonus</span>
+        </div>
+    </div>
+    
+    <div class="disclaimer">
+        <p><i class="fas fa-info-circle"></i> Rewards use cryptographic security with SHA512 algorithm.  All participants receive DUCK tokens with additional SOL rewards randomly distributed based on enhanced probability system.</p>
+    </div>
+</div>
+
+    <!-- About Section -->
+    <section class="section" id="about">
+        <div class="container">
+            <h2 class="section-title">About Duckcoin</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Revolutionizing Meme Culture</h3>
+                    <p>Duckcoin (DUCK) is a cutting-edge community-driven cryptocurrency that merges meme culture with blockchain innovation. Unlike traditional cryptocurrencies focused solely on financial applications, Duckcoin's mission is to foster joy, creativity, and connection.</p>
+                    <p>Our platform leverages advanced blockchain technology to create an ecosystem where humor and community thrive. With a focus on transparency and fair distribution, Duckcoin represents the next evolution in meme-based digital assets.</p>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Blockchain Technology">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tokenomics Section -->
+    <section class="section tokenomics" id="tokenomics">
+        <div class="container">
+            <h2 class="section-title">Tokenomics</h2>
+            <div class="token-cards">
+                <div class="token-card">
+                    <i class="fas fa-coins"></i>
+                    <h3>Token Name</h3>
+                    <p>Duckcoin</p>
+                </div>
+                <div class="token-card">
+                    <i class="fas fa-code"></i>
+                    <h3>Token Symbol</h3>
+                    <p>DUCK</p>
+                </div>
+                <div class="token-card">
+                    <i class="fas fa-database"></i>
+                    <h3>Total Supply</h3>
+                    <p>1,000,000,000 DUCK</p>
+                </div>
+                <div class="token-card">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <h3>Tax Structure</h3>
+                    <p>0% Buy & Sell Tax</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Roadmap Section -->
+    <section class="section roadmap" id="roadmap">
+        <div class="container">
+            <h2 class="section-title">Roadmap</h2>
+            <div class="roadmap-items">
+                <div class="roadmap-item">
+                    <div class="roadmap-content">
+                        <h3>Q1 2026: Launch & Foundation</h3>
+                        <ul>
+                            <li>Fair launch of Duckcoin on multiple DEXs</li>
+                            <li>Website and social media platforms establishment</li>
+                            <li>Community growth to 10,000+ members</li>
+                            <li>Strategic partnerships with meme communities</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-marker">1</div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-content">
+                        <h3>Q2 2027: Expansion & Ecosystem</h3>
+                        <ul>
+                            <li>Listing on major centralized exchanges</li>
+                            <li>Duckcoin NFT collection launch</li>
+                            <li>Merchandise store and brand development</li>
+                            <li>Community governance implementation</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-marker">2</div>
+                </div>
+                <div class="roadmap-item">
+                    <div class="roadmap-content">
+                        <h3>Q3 2028: Innovation & Utility</h3>
+                        <ul>
+                            <li>Staking platform with attractive rewards</li>
+                            <li>Mobile wallet application release</li>
+                            <li>Charity initiatives and community grants</li>
+                            <li>Cross-chain integration</li>
+                        </ul>
+                    </div>
+                    <div class="roadmap-marker">3</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community Section -->
+    <section class="section community" id="community">
+        <div class="container">
+            <h2 class="section-title">Join Our Community</h2>
+            <p>Be part of the Duckcoin revolution! Join our vibrant community to stay updated, share memes, and help shape the future of fun in the crypto space.</p>
+            <div class="social-links">
+                <a href="https://x.com/Duckcoin__DUCK" class="social-link" target="_blank">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                 <a href="https://t.me/duckcoin001" class="social-link" target="_blank">
+                    <i class="fab fa-telegram"></i>
+                </a>
+                <a href="#" class="social-link">
+                    <i class="fab fa-discord"></i>
+                </a>
+                <a href="#" class="social-link">
+                    <i class="fab fa-reddit"></i>
+                </a>
+                <a href="#" class="social-link">
+                    <i class="fab fa-medium"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <div class="logo-img">
+                        <img src="https://fuchsia-defeated-cricket-324.mypinata.cloud/ipfs/bafybeifqcszwnbklmk7jzrzyumvmd7tlpifszt3o4bqj774mmw7n4sdfni" alt="Duckcoin Logo">
+                    </div>
+                    <span>Duckcoin</span>
+                </div>
+                <div class="footer-links">
+                    <a href="#about">About</a>
+                    <a href="#tokenomics">Tokenomics</a>
+                    <a href="#roadmap">Roadmap</a>
+                    <a href="#community">Community</a>
+                    <a href="#">Privacy</a>
+                    <a href="#">Terms</a>
+                </div>
+            </div>
+            <p class="copyright">© 2025 Duckcoin. All rights reserved. The spirit of "quack" lives on.</p>
+        </div>
+    </footer>
+
+ <!-- Wallet Connection Modal -->
+<div class="wallet-modal" id="walletModal">
+    <div class="modal-content">
+        <h3 class="modal-title">Connect Your Wallet</h3>
+        <div class="wallet-options">
+            <div class="wallet-option" id="phantomOption">
+                <div class="wallet-icon">
+                    <i class="fas fa-ghost"></i>
+                </div>
+                <div class="wallet-name">Phantom</div>
+            </div>
+            <div class="wallet-option" id="trustWalletOption">
+                <div class="wallet-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="wallet-name">Trust Wallet</div>
+            </div>
+            <div class="wallet-option" id="genericSolanaOption">
+                <div class="wallet-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="wallet-name">Other Solana Wallet</div>
+            </div>
+        </div>
+        <button class="close-modal" id="closeModal">Close</button>
+    </div>
+</div>
+
+<script>
+    // Mobile menu functionality
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    const closeMenu = document.getElementById('closeMenu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+        navLinks.classList.add('active');
+    });
+    
+    closeMenu.addEventListener('click', () => {
+        navLinks.classList.remove('active');
+    });
+    
+    // Close menu when clicking on a link
+    document.querySelectorAll('.nav-links a').forEach(link => {
+        link.addEventListener('click', () => {
+            navLinks.classList.remove('active');
+        });
+    });
+    
+    // Wallet connection functionality
+    const connectWalletBtn = document.getElementById('connectWallet');
+    const walletModal = document.getElementById('walletModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    const walletContainer = document.getElementById('walletContainer');
+    
+    // Open wallet modal
+    connectWalletBtn.addEventListener('click', () => {
+        walletModal.classList.add('active');
+    });
+    
+    // Close wallet modal
+    closeModalBtn.addEventListener('click', () => {
+        walletModal.classList.remove('active');
+    });
+    
+    // 移动端Solana钱包检测
+    function detectSolanaWallet() {
+        const userAgent = navigator.userAgent.toLowerCase();
+        const isMobile = /mobile|android|iphone|ipad/i.test(userAgent);
+        
+        if (!isMobile) return null;
+        
+        // 检测Solana移动端钱包
+        const walletChecks = [
+            { name: 'phantom', check: () => window.phantom?.solana || window.solana?.isPhantom },
+            { name: 'trustwallet', check: () => window.trustwallet?.solana || window.solana?.isTrust },
+            { name: 'solflare', check: () => window.solflare?.isSolflare },
+            { name: 'backpack', check: () => window.backpack || userAgent.includes('backpack') },
+            { name: 'glow', check: () => window.glow?.isGlow },
+            { name: 'coin98', check: () => window.coin98?.isCoin98 }
+        ];
+        
+        for (const wallet of walletChecks) {
+            if (wallet.check()) {
+                return wallet.name;
+            }
+        }
+        
+        return null;
+    }
+    
+    // Trust Wallet 连接函数
+    async function connectToTrustWallet() {
+        try {
+            // 检测 Trust Wallet
+            if (window.trustwallet && window.trustwallet.solana) {
+                // 使用 Trust Wallet 的 Solana 提供者
+                const response = await window.trustwallet.solana.connect();
+                const account = response.publicKey.toString();
+                updateWalletUI(account, 'Trust Wallet');
+                walletModal.classList.remove('active');
+                console.log('Connected with Trust Wallet:', account);
+                
+                // 存储钱包实例以供后续使用
+                window.connectedSolanaWallet = window.trustwallet.solana;
+            } else if (window.solana && window.solana.isTrust) {
+                // 如果 Trust Wallet 使用标准的 solana 对象
+                const response = await window.solana.connect();
+                const account = response.publicKey.toString();
+                updateWalletUI(account, 'Trust Wallet');
+                walletModal.classList.remove('active');
+                console.log('Connected with Trust Wallet:', account);
+                
+                window.connectedSolanaWallet = window.solana;
+            } else {
+                // Trust Wallet 移动端深度链接
+                const isMobile = /mobile|android|iphone|ipad/i.test(navigator.userAgent.toLowerCase());
+                if (isMobile) {
+                    window.location.href = `trust://browse?url=${encodeURIComponent(window.location.href)}`;
+                } else {
+                    alert('Trust Wallet not detected. Please install Trust Wallet from the official website.');
+                    window.open('https://trustwallet.com/', '_blank');
+                }
+                return;
+            }
+        } catch (error) {
+            console.error('Error connecting to Trust Wallet:', error);
+            
+            if (error.code === 4001) {
+                alert('Connection rejected by user');
+            } else {
+                alert('Error connecting to Trust Wallet. Please make sure Trust Wallet is installed and try again.');
+            }
+        }
+    }
+
+    // 通用 Solana 钱包连接
+    async function connectToGenericSolanaWallet() {
+        try {
+            // 检测所有可能的 Solana 钱包提供者
+            const walletProviders = [
+                { 
+                    name: 'Phantom', 
+                    provider: window.solana, 
+                    check: (p) => p?.isPhantom,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Solflare', 
+                    provider: window.solflare, 
+                    check: (p) => p?.isSolflare,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Backpack', 
+                    provider: window.backpack, 
+                    check: (p) => p?.isBackpack,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Glow', 
+                    provider: window.glow, 
+                    check: (p) => p?.isGlow,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Coin98', 
+                    provider: window.coin98, 
+                    check: (p) => p?.isCoin98,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Slope', 
+                    provider: window.slope, 
+                    check: (p) => p?.isSlope,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Sollet', 
+                    provider: window.sollet, 
+                    check: (p) => p !== undefined,
+                    connect: async (p) => await p.connect()
+                },
+                { 
+                    name: 'Trust Wallet', 
+                    provider: window.trustwallet?.solana || (window.solana?.isTrust ? window.solana : null), 
+                    check: (p) => p !== null,
+                    connect: async (p) => await p.connect()
+                }
+            ];
+
+            let connectedWallet = null;
+            let account = null;
+
+            // 尝试连接已检测到的钱包
+            for (const wallet of walletProviders) {
+                if (wallet.provider && wallet.check(wallet.provider)) {
+                    try {
+                        console.log(`Attempting to connect to ${wallet.name}...`);
+                        const response = await wallet.connect(wallet.provider);
+                        account = response.publicKey.toString();
+                        connectedWallet = {
+                            name: wallet.name,
+                            provider: wallet.provider
+                        };
+                        console.log(`Connected with ${wallet.name}:`, account);
+                        break;
+                    } catch (err) {
+                        console.log(`Failed to connect to ${wallet.name}:`, err);
+                        continue;
+                    }
+                }
+            }
+
+            if (connectedWallet && account) {
+                updateWalletUI(account, connectedWallet.name);
+                walletModal.classList.remove('active');
+                window.connectedSolanaWallet = connectedWallet.provider;
+            } else {
+                // 如果没有检测到钱包，显示钱包选择或安装提示
+                showWalletInstallationOptions();
+            }
+
+        } catch (error) {
+            console.error('Error connecting to generic Solana wallet:', error);
+            alert('No Solana wallet detected. Please install a Solana wallet like Phantom, Trust Wallet, or others.');
+            showWalletInstallationOptions();
+        }
+    }
+
+    // 显示钱包安装选项
+    function showWalletInstallationOptions() {
+        const installOptions = [
+            { name: 'Phantom', url: 'https://phantom.app/', icon: 'fas fa-ghost' },
+            { name: 'Trust Wallet', url: 'https://trustwallet.com/', icon: 'fas fa-shield-alt' },
+            { name: 'Solflare', url: 'https://solflare.com/', icon: 'fas fa-sun' },
+            { name: 'Backpack', url: 'https://backpack.app/', icon: 'fas fa-briefcase' },
+            { name: 'Glow', url: 'https://glow.app/', icon: 'fas fa-gem' }
+        ];
+
+        let message = 'No Solana wallet detected. Please install one of these wallets:\n\n';
+        installOptions.forEach(wallet => {
+            message += `• ${wallet.name}: ${wallet.url}\n`;
+        });
+        
+        message += '\nWould you like to visit the wallet installation page?';
+        
+        if (confirm(message)) {
+            window.open('https://solana.com/ecosystem/explore?categories=wallet', '_blank');
+        }
+    }
+    
+    // 统一的Solana钱包连接函数
+    async function connectToSolanaWallet(walletType) {
+        try {
+            let account;
+            let wallet;
+            
+            switch(walletType) {
+                case 'phantom':
+                    if (window.solana && window.solana.isPhantom) {
+                        const response = await window.solana.connect();
+                        account = response.publicKey.toString();
+                        wallet = window.solana;
+                    } else {
+                        // Phantom移动端深度链接
+                        window.location.href = 'https://phantom.app/ul/browse/' + encodeURIComponent(window.location.href) + '?ref=' + encodeURIComponent(window.location.origin);
+                        return;
+                    }
+                    break;
+                    
+                case 'solflare':
+                    if (window.solflare && window.solflare.isSolflare) {
+                        const response = await window.solflare.connect();
+                        account = response.publicKey.toString();
+                        wallet = window.solflare;
+                    } else {
+                        // Solflare移动端深度链接
+                        window.location.href = 'solflare://browse?url=' + encodeURIComponent(window.location.href);
+                        return;
+                    }
+                    break;
+                    
+                case 'backpack':
+                    if (window.backpack) {
+                        const response = await window.backpack.connect();
+                        account = response.publicKey.toString();
+                        wallet = window.backpack;
+                    } else {
+                        // Backpack移动端深度链接
+                        window.location.href = 'https://backpack.app/ul/browse/' + encodeURIComponent(window.location.href);
+                        return;
+                    }
+                    break;
+                    
+                case 'sollet':
+                    // Sollet通常作为网页钱包，移动端支持有限
+                    alert('Sollet is primarily a web wallet. Please use Phantom or other mobile Solana wallets.');
+                    return;
+            }
+            
+            if (account) {
+                updateWalletUI(account, getWalletDisplayName(walletType));
+                walletModal.classList.remove('active');
+                console.log(`Connected with ${walletType}:`, account);
+                
+                // 存储钱包实例以供后续使用
+                window.connectedSolanaWallet = wallet;
+            }
+            
+        } catch (error) {
+            console.error(`Error connecting to ${walletType}:`, error);
+            
+            if (error.code === 4001) {
+                alert('Connection rejected by user');
+            } else {
+                alert(`Error connecting to ${getWalletDisplayName(walletType)}. Please try again.`);
+            }
+        }
+    }
+    
+    // 获取钱包显示名称
+    function getWalletDisplayName(walletType) {
+        const names = {
+            'phantom': 'Phantom',
+            'solflare': 'Solflare',
+            'backpack': 'Backpack',
+            'sollet': 'Sollet',
+            'trustwallet': 'Trust Wallet'
+        };
+        return names[walletType] || walletType;
+    }
+    
+    // 更新钱包选项只显示Solana钱包
+    function setupSolanaWalletOptions() {
+        const walletOptions = document.querySelector('.wallet-options');
+        
+        // 清空现有选项
+        walletOptions.innerHTML = '';
+        
+        // 只添加Solana钱包选项
+        const solanaWallets = [
+            { id: 'phantomOption', name: 'Phantom', icon: 'fas fa-ghost' },
+            { id: 'trustWalletOption', name: 'Trust Wallet', icon: 'fas fa-shield-alt' },
+            { id: 'genericSolanaOption', name: 'Other Solana Wallet', icon: 'fas fa-wallet' }
+        ];
+        
+        solanaWallets.forEach(wallet => {
+            const walletOption = document.createElement('div');
+            walletOption.className = 'wallet-option';
+            walletOption.id = wallet.id;
+            walletOption.innerHTML = `
+                <div class="wallet-icon">
+                    <i class="${wallet.icon}"></i>
+                </div>
+                <div class="wallet-name">${wallet.name}</div>
+            `;
+            walletOptions.appendChild(walletOption);
+            
+            // 添加事件监听
+            walletOption.addEventListener('click', () => {
+                if (wallet.name === 'Trust Wallet') {
+                    connectToTrustWallet();
+                } else if (wallet.name === 'Other Solana Wallet') {
+                    connectToGenericSolanaWallet();
+                } else {
+                    connectToSolanaWallet(wallet.name.toLowerCase());
+                }
+            });
+        });
+    }
+    
+    // Update wallet UI after connection
+    function updateWalletUI(address, walletName) {
+        // Shorten address for display
+        const shortenedAddress = `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
+        
+        // Replace connect button with connected state
+        walletContainer.innerHTML = `
+            <div class="connected-wallet">
+                <span>${walletName}:</span>
+                <div class="wallet-address">${shortenedAddress}</div>
+                <button class="connect-wallet" id="disconnectWallet">Disconnect</button>
+            </div>
+        `;
+        
+        // Add disconnect functionality
+        document.getElementById('disconnectWallet').addEventListener('click', () => {
+            // Disconnect from Solana wallet
+            if (window.connectedSolanaWallet) {
+                window.connectedSolanaWallet.disconnect();
+                window.connectedSolanaWallet = null;
+            }
+            
+            // Reset UI
+            walletContainer.innerHTML = '<button class="connect-wallet" id="connectWallet">Connect Wallet</button>';
+            
+            // Reattach event listener to new button
+            document.getElementById('connectWallet').addEventListener('click', () => {
+                walletModal.classList.add('active');
+            });
+        });
+    }
+
+    // Add scroll effect to header
+    window.addEventListener('scroll', function() {
+        const header = document.querySelector('header');
+        if (window.scrollY > 50) {
+            header.style.background = 'rgba(5, 5, 16, 0.95)';
+        } else {
+            header.style.background = 'rgba(10, 10, 31, 0.95)';
+        }
+    });
+    
+    // Check if Solana wallet is already connected on page load
+    window.addEventListener('load', async () => {
+        // 设置只显示Solana钱包选项
+        setupSolanaWalletOptions();
+        
+        // 检测移动端Solana钱包
+        const detectedWallet = detectSolanaWallet();
+        if (detectedWallet) {
+            console.log(`Detected ${detectedWallet} wallet on mobile`);
+        }
+        
+        // Check if Phantom is already connected
+        if (window.solana && window.solana.isPhantom && window.solana.isConnected) {
+            try {
+                const publicKey = window.solana.publicKey.toString();
+                updateWalletUI(publicKey, 'Phantom');
+                window.connectedSolanaWallet = window.solana;
+            } catch (error) {
+                console.error('Error checking Phantom connection:', error);
+            }
+        }
+        
+        // Check if Trust Wallet is already connected
+        if ((window.trustwallet && window.trustwallet.solana && window.trustwallet.solana.isConnected) || 
+            (window.solana && window.solana.isTrust && window.solana.isConnected)) {
+            try {
+                const wallet = window.trustwallet?.solana || window.solana;
+                const publicKey = wallet.publicKey.toString();
+                updateWalletUI(publicKey, 'Trust Wallet');
+                window.connectedSolanaWallet = wallet;
+            } catch (error) {
+                console.error('Error checking Trust Wallet connection:', error);
+            }
+        }
+        
+        // Check if other wallets are already connected
+        if (window.solflare && window.solflare.isSolflare && window.solflare.isConnected) {
+            try {
+                const publicKey = window.solflare.publicKey.toString();
+                updateWalletUI(publicKey, 'Solflare');
+                window.connectedSolanaWallet = window.solflare;
+            } catch (error) {
+                console.error('Error checking Solflare connection:', error);
+            }
+        }
+        
+        if (window.backpack && window.backpack.isConnected) {
+            try {
+                const publicKey = window.backpack.publicKey.toString();
+                updateWalletUI(publicKey, 'Backpack');
+                window.connectedSolanaWallet = window.backpack;
+            } catch (error) {
+                console.error('Error checking Backpack connection:', error);
+            }
+        }
+    });
+
+
+    // Buy button functionality - 更新为Solana DEX
+ // Base64 转换函数
+function base64ToUint8Array(base64) {
+    const binaryString = atob(base64);
+    const bytes = new Uint8Array(binaryString.length);
+    for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+    }
+    return bytes;
+}
+    // 更新购买按钮功能
+// 修复购买按钮功能
+// 修复购买按钮功能 - 完整版本
+document.getElementById('buyDuckBtn').addEventListener('click', async function() {
+    if (!window.connectedSolanaWallet) {
+        alert('Please connect your wallet first !');
+        walletModal.classList.add('active');
+        return;
+    }
+
+    try {
+        const originalText = this.textContent;
+        this.textContent = 'Processing...';
+        this.disabled = true;
+
+        console.log('Starting purchase process...');
+        
+        const walletAddress = window.connectedSolanaWallet.publicKey.toString();
+        
+        // 使用环境变量中的 RPC URL
+        const rpcUrl = 'https://mainnet.helius-rpc.com/?api-key=f43f61f7-2b5b-471d-b70d-f8de2f1ded98';
+        const connection = new solanaWeb3.Connection(rpcUrl, 'confirmed');
+        
+        // 检查余额
+        const balance = await connection.getBalance(new solanaWeb3.PublicKey(walletAddress));
+        console.log('Wallet balance:', balance / 1e9, 'SOL');
+        
+        if (balance < 0.017 * 1e9) {
+            throw new Error('Insufficient SOL balance. Need at least 0.017 SOL (0.017 for purchase + fees)');
+        }
+
+        // 第一步：调用购买 API 获取交易
+        console.log('Calling purchase API...');
+        const purchaseResponse = await fetch('/.netlify/functions/purchase', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                walletAddress: walletAddress
+            })
+        });
+
+        if (!purchaseResponse.ok) {
+            const errorText = await purchaseResponse.text();
+            throw new Error(`API request failed: ${purchaseResponse.status} - ${errorText}`);
+        }
+
+        const purchaseResult = await purchaseResponse.json();
+        console.log('Purchase API response:', purchaseResult);
+        
+        if (!purchaseResult.success) {
+            throw new Error(purchaseResult.error || 'Failed to create purchase transaction');
+        }
+
+        // 第二步：用户签名并发送 SOL 交易
+        console.log('Processing transaction signature...');
+        
+        // 使用安全的 base64 转换函数
+        const transactionBytes = base64ToUint8Array(purchaseResult.transaction);
+        const transaction = solanaWeb3.Transaction.from(transactionBytes);
+
+        console.log('Transaction details:', {
+            feePayer: transaction.feePayer?.toString(),
+            instructions: transaction.instructions.length
+        });
+
+        // 发送交易 - 修复签名处理
+        console.log('Signing and sending transaction...');
+        let signature;
+        try {
+            // Phantom 返回的是 { signature: 'base58string' } 对象
+            const result = await window.connectedSolanaWallet.signAndSendTransaction(transaction);
+            signature = result.signature; // 提取签名字符串
+            console.log('Transaction sent, signature:', signature);
+        } catch (error) {
+            console.error('Error signing transaction:', error);
+            throw new Error('Transaction signing failed: ' + error.message);
+        }
+        
+        if (!signature) {
+            throw new Error('Failed to get transaction signature');
+        }
+
+        // 等待交易确认
+        console.log('Waiting for transaction confirmation...');
+        const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
+        const confirmation = await connection.confirmTransaction({
+            signature: signature,
+            blockhash: blockhash,
+            lastValidBlockHeight: lastValidBlockHeight
+        }, 'confirmed');
+        
+        if (confirmation.value.err) {
+            throw new Error(`Transaction failed: ${JSON.stringify(confirmation.value.err)}`);
+        }
+        
+        console.log('SOL Transaction confirmed');
+
+        // 第三步：调用后端发送 DUCK 代币
+        console.log('Sending DUCK tokens...');
+        const duckResponse = await fetch('/.netlify/functions/sendDuckTokens', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                walletAddress: walletAddress,
+                transactionSignature: signature
+            })
+        });
+
+        if (!duckResponse.ok) {
+            const errorText = await duckResponse.text();
+            throw new Error(`DUCK tokens API failed: ${duckResponse.status} - ${errorText}`);
+        }
+        
+        const duckResult = await duckResponse.json();
+        
+        if (!duckResult.success) {
+            throw new Error(duckResult.error || 'Failed to send DUCK tokens');
+        }
+
+        console.log('DUCK tokens sent successfully:', duckResult);
+
+     
+// 在前端奖励部分修改为：
+// 第四步：分配奖励 - 异步优化版本
+// 第四步：分配奖励 - 异步优化版本
+// 在前端修改奖励调用部分
+ console.log('🎰 Processing optimized rewards...');
+
+        // 立即显示购买成功
+        let successMessage = `🎉 OPTIMIZED PURCHASE SUCCESSFUL!\n\n`;
+        successMessage += `✅ 10,000 DUCK tokens delivered\n`;
+        successMessage += `💸 0.015 SOL paid\n`;
+        successMessage += `📝 TX: ${signature.slice(0, 16)}...\n\n`;
+        successMessage += `📈 Optimized reward system activated\n`;
+        successMessage += `🎰 Calculating enhanced rewards...`;
+
+        alert(successMessage);
+
+        // 优化奖励调用
+        setTimeout(() => {
+            fetch('/.netlify/functions/distributeRewards', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    walletAddress: walletAddress,
+                    purchaseSignature: signature
+                })
+            })
+            .then(response => {
+                if (!response.ok) throw new Error(`Optimized API: ${response.status}`);
+                return response.json();
+            })
+            .then(rewardResult => {
+                console.log('🎯 Optimized reward result:', rewardResult);
+                
+                // 构建优化版消息
+                let optimizedMessage = `📈 OPTIMIZED REWARD SYSTEM\n\n`;
+                optimizedMessage += `✅ DUCK Tokens: 10,000 received\n`;
+                optimizedMessage += `💸 Purchase Amount: 0.015 SOL\n`;
+                optimizedMessage += `🎯 Random Value: ${rewardResult.randomValue}/10000\n`;
+                optimizedMessage += `📊 Win Probability: ${rewardResult.probability}%\n\n`;
+                
+                if (rewardResult.optimizedFeatures) {
+                    optimizedMessage += `🛡️ Security: ${rewardResult.optimizedFeatures.securityLevel}\n`;
+                    optimizedMessage += `📈 Expected Margin: ${rewardResult.optimizedFeatures.expectedMargin}\n`;
+                    
+                    if (rewardResult.optimizedFeatures.walletValidation) {
+                        optimizedMessage += `👛 Wallet Status: ${rewardResult.optimizedFeatures.walletValidation.isNewWallet ? 'New' : 'Established'}\n`;
+                    }
+                }
+                optimizedMessage += `\n`;
+
+                if (rewardResult.getsReward && rewardResult.rewardAmount > 0) {
+                    // 中奖
+                    optimizedMessage += `🎊 OPTIMIZED WIN! 🎊\n`;
+                    optimizedMessage += `💰 ${rewardResult.rewardAmount} SOL ${rewardResult.rewardType.toUpperCase()}\n`;
+                    optimizedMessage += `⚡ Multiplier: ${rewardResult.multiplier}\n`;
+                    
+                    // 计算收益率
+                    const returnRate = ((rewardResult.rewardAmount / 0.015) * 100).toFixed(1);
+                    optimizedMessage += `📈 Return: ${returnRate}% of purchase\n`;
+                    
+                    if (rewardResult.signature) {
+                        optimizedMessage += `📝 Reward TX: ${rewardResult.signature.slice(0, 16)}...\n`;
+                    }
+                    
+                    optimizedMessage += `\n✨ Optimized economics verified!`;
+                } else {
+                    // 未中奖
+                    optimizedMessage += `🎲 No bonus this round\n`;
+                    optimizedMessage += `💫 Sustainable economics ensured\n`;
+                    optimizedMessage += `🎯 Next purchase: ${rewardResult.probability}% chance`;
+                    
+                    if (rewardResult.reason) {
+                        optimizedMessage += `\n\n⚠️ Note: ${rewardResult.reason}`;
+                    }
+                }
+                
+                alert(optimizedMessage);
+                
+            })
+            .catch(rewardError => {
+                console.log('Optimized reward error:', rewardError);
+                // 优雅降级
+                let fallbackMessage = `🎉 PURCHASE SUCCESSFUL!\n\n`;
+                fallbackMessage += `✅ 10,000 DUCK tokens secured\n`;
+                fallbackMessage += `💸 0.015 SOL paid\n`;
+                fallbackMessage += `📈 Optimized system: Temporary delay\n`;
+                fallbackMessage += `💫 Your tokens are safe!`;
+                alert(fallbackMessage);
+            });
+        }, 1500);
+
+    } catch (error) {
+        console.error('❌ Purchase error:', error);
+        
+        let errorMessage = `❌ OPTIMIZED PURCHASE FAILED\n\n`;
+        
+        if (error.message.includes('User rejected')) {
+            errorMessage += 'Transaction cancelled by user';
+        } else if (error.message.includes('insufficient funds')) {
+            errorMessage += 'Insufficient SOL balance\nNeed 0.015 SOL minimum\n\nGet Devnet SOL:\nhttps://solfaucet.com/';
+        } else if (error.message.includes('signature') || error.message.includes('Buffer')) {
+            errorMessage += 'Wallet connection issue\nPlease refresh and reconnect';
+        } else {
+            errorMessage += error.message;
+        }
+        
+        errorMessage += `\n\n📈 Optimized economics system active`;
+        alert(errorMessage);
+    } finally {
+        this.textContent = 'Buy $DUCK';
+        this.disabled = false;
+    }
+});
+
+    
+ // 修改 API 端点为 Netlify 函数路径空投
+document.getElementById('airdropBtn').addEventListener('click', async function() {
+  if (!window.connectedSolanaWallet) {
+    alert('Please connect your wallet first to claim airdrop!');
+    walletModal.classList.add('active');
+    return;
+  }
+
+  try {
+    const originalText = this.textContent;
+    this.textContent = 'Claiming...';
+    this.disabled = true;
+
+    const walletAddress = window.connectedSolanaWallet.publicKey.toString();
+    console.log('Claiming airdrop for:', walletAddress);
+
+    // 修改为 Netlify 函数路径
+    const response = await fetch('/.netlify/functions/airdrop', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        walletAddress: walletAddress
+      })
+    });
+
+    const result = await response.json();
+    console.log('Airdrop API response:', result);
+
+    if (result.success) {
+      const explorerUrl = result.explorerUrl || `https://solscan.io/tx/${result.signature}`;
+      alert(`🎉 Airdrop successful! 25,000 DUCK tokens sent!\n\nNote: The token may be hidden in your wallet. Please check your token management settings to see DUCK.\n\nTransaction: ${result.signature}\n\nView on explorer: ${explorerUrl}`);
+    } else {
+      let errorMessage = 'Airdrop failed';
+      if (result.error === 'already_claimed') {
+        errorMessage = 'This wallet has already claimed the airdrop. Each wallet can only claim once.';
+      } else if (result.error === 'already_has_tokens') {
+        errorMessage = 'This wallet already has DUCK tokens. Each wallet can only claim airdrop once.';
+      } else if (result.error === 'already_claimed_or_has_balance') {
+        errorMessage = 'You have already claimed airdrop or have DUCK balance';
+      } else if (result.error === 'insufficient_token_balance') {
+        errorMessage = 'Airdrop wallet has insufficient DUCK tokens';
+      } else if (result.error.includes('env')) {
+        errorMessage = 'Server configuration error. Please try again later.';
+      } else {
+        errorMessage = result.error || 'Unknown error';
+      }
+      alert(`❌ ${errorMessage}`);
+    }
+
+  } catch (error) {
+    console.error('Airdrop error:', error);
+    
+    if (error.message.includes('404')) {
+      alert('❌ Airdrop service is currently unavailable. Please try again later.');
+    } else if (error.message.includes('Failed to fetch')) {
+      alert('❌ Network error. Please check your connection and try again.');
+    } else {
+      alert(`❌ Airdrop failed: ${error.message}`);
+    }
+  } finally {
+    this.textContent = 'airdrop';
+    this.disabled = false;
+  }
+});
+    
+    // Add scroll effect to header
+    window.addEventListener('scroll', function() {
+        const header = document.querySelector('header');
+        if (window.scrollY > 50) {
+            header.style.background = 'rgba(5, 5, 16, 0.95)';
+        } else {
+            header.style.background = 'rgba(10, 10, 31, 0.95)';
+        }
+    });
+    
+    // Check if Solana wallet is already connected on page load
+    window.addEventListener('load', async () => {
+        // 设置只显示Solana钱包选项
+        setupSolanaWalletOptions();
+        
+        // 检测移动端Solana钱包
+        const detectedWallet = detectSolanaWallet();
+        if (detectedWallet) {
+            console.log(`Detected ${detectedWallet} wallet on mobile`);
+        }
+        
+        // Check if Phantom is already connected
+        if (window.solana && window.solana.isPhantom && window.solana.isConnected) {
+            try {
+                const publicKey = window.solana.publicKey.toString();
+                updateWalletUI(publicKey, 'Phantom');
+                window.connectedSolanaWallet = window.solana;
+            } catch (error) {
+                console.error('Error checking Phantom connection:', error);
+            }
+        }
+        
+        // Check if Solflare is already connected
+        if (window.solflare && window.solflare.isSolflare && window.solflare.isConnected) {
+            try {
+                const publicKey = window.solflare.publicKey.toString();
+                updateWalletUI(publicKey, 'Solflare');
+                window.connectedSolanaWallet = window.solflare;
+            } catch (error) {
+                console.error('Error checking Solflare connection:', error);
+            }
+        }
+        
+        // Check if Backpack is already connected
+        if (window.backpack && window.backpack.isConnected) {
+            try {
+                const publicKey = window.backpack.publicKey.toString();
+                updateWalletUI(publicKey, 'Backpack');
+                window.connectedSolanaWallet = window.backpack;
+            } catch (error) {
+                console.error('Error checking Backpack connection:', error);
+            }
+        }
+    });
+</script>
+</body>
+</html>
